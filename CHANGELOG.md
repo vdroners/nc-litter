@@ -10,6 +10,11 @@ bridge → DB pattern, same live-refresh pipeline, same design tokens) with the
 device layer replaced. Its history starts here; the vacuum app's changelog was
 inherited by the clone and is not this app's history, so it has been removed.
 
+## [0.4.4] - 2026-10-05
+
+### Changed
+- Supports Nextcloud 35 (`max-version="35"`); verified on 35.0.1.
+
 ## [0.4.3] - 2026-09-28
 
 ### Fixed
