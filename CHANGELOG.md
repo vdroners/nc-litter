@@ -10,6 +10,12 @@ bridge → DB pattern, same live-refresh pipeline, same design tokens) with the
 device layer replaced. Its history starts here; the vacuum app's changelog was
 inherited by the clone and is not this app's history, so it has been removed.
 
+## [Unreleased]
+
+### Security
+- Bridge: FastAPI 0.115.6 → 0.136.0 and Starlette 0.41.3 → 1.3.1 (now pinned)
+  for published Starlette advisories.
+
 ## [0.4.4] - 2026-10-05
 
 ### Changed
