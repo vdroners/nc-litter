@@ -10,6 +10,11 @@ bridge → DB pattern, same live-refresh pipeline, same design tokens) with the
 device layer replaced. Its history starts here; the vacuum app's changelog was
 inherited by the clone and is not this app's history, so it has been removed.
 
+## [0.4.5] - 2027-01-01
+
+### Changed
+- App icons follow the Nextcloud theme. The top-bar `img/app.svg` is now a white glyph (it used `currentColor`, which renders black, so it clashed with the other apps and vanished on a bright header). The new dark `img/app-dark.svg` is used by the Administration settings section, notifications and activity, so the icon shows in the light and the dark theme.
+
 ## [0.4.4] - 2026-10-05
 
 ### Changed

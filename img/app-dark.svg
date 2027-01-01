@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="NC Litter">
+	<!-- Cat head + litter tray. Single-ink for NC nav mask. -->
+	<path fill="#222" d="M7.2 7.5L6 2.8l5 3.2zm9.6 0l1.2-4.7-5 3.2z"/>
+	<path fill="#222" d="M12 6.2a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm-2.1 4.1a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm4.2 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+	<path fill="#222" d="M3.5 15.2h17a1 1 0 0 1 1 1.05l-1.1 4.2a1.4 1.4 0 0 1-1.35 1.05H4.95A1.4 1.4 0 0 1 3.6 20.45l-1.1-4.2A1 1 0 0 1 3.5 15.2z"/>
+	<circle cx="8" cy="18.2" r="0.7" fill="#222" opacity="0.55"/>
+	<circle cx="11" cy="19" r="0.55" fill="#222" opacity="0.55"/>
+	<circle cx="14.2" cy="18" r="0.65" fill="#222" opacity="0.55"/>
+</svg>
