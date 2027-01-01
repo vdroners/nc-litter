@@ -219,10 +219,22 @@ body[data-theme-dark-highcontrast] {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.4rem 0.65rem;
-	padding: 0.65rem 1rem;
+	// Less vertical padding than the chips alone needed: the 36 px colour tile
+	// now sets the row height, and align-items keeps the chips centred on it.
+	padding: 0.45rem 1rem;
 	position: sticky;
 	top: 0;
 	z-index: 20;
+}
+
+// App colour tile (img/banner-tile.svg). The SVG carries its own gradient,
+// rounded corners and white glyph, so it needs no theme filter: it reads the
+// same on the light and the dark theme.
+.nc-litter-status-strip__tile {
+	display: block;
+	flex: none;
+	height: 36px;
+	width: 36px;
 }
 
 .nc-litter-chip {
@@ -1440,7 +1452,7 @@ body[data-theme-dark-highcontrast] {
 	.nc-litter-status-strip {
 		font-size: 0.8rem;
 		gap: 0.3rem 0.5rem;
-		padding: 0.5rem 0.6rem;
+		padding: 0.35rem 0.6rem;
 	}
 
 	.nc-litter-timeline {

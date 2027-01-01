@@ -10,6 +10,11 @@ bridge → DB pattern, same live-refresh pipeline, same design tokens) with the
 device layer replaced. Its history starts here; the vacuum app's changelog was
 inherited by the clone and is not this app's history, so it has been removed.
 
+## [0.4.6] - 2027-01-01
+
+### Changed
+- The status strip at the top left of the app now leads with the NC Litter colour tile (`img/banner-tile.svg`, 36 x 36: the white glyph on a rounded brass gradient), left of the unit name. The strip's vertical padding is trimmed so the row stays compact with the taller tile. The Nextcloud icons `img/app.svg` and `img/app-dark.svg` are unchanged.
+
 ## [0.4.5] - 2027-01-01
 
 ### Changed

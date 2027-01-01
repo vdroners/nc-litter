@@ -193,6 +193,21 @@ describe('StatusHero', () => {
 })
 
 describe('StatusStrip', () => {
+	it('leads with the 36 px app colour tile, left of the unit name', () => {
+		const wrapper = mountWith(StatusStrip, { propsData: { state: stateDto(), connected: true } })
+		const tile = wrapper.find('img[data-field="banner-tile"]')
+		expect(tile.exists()).toBe(true)
+		// imagePath() only knows the app's web root inside Nextcloud; here it is
+		// just `/img/banner-tile.svg`.
+		expect(tile.attributes('src')).toMatch(/\/img\/banner-tile\.svg$/)
+		expect(tile.attributes('width')).toBe('36')
+		expect(tile.attributes('height')).toBe('36')
+		expect(tile.attributes('alt')).toBe('')
+		// First item in the strip, so it sits at the top left before the name chip.
+		expect(wrapper.element.firstElementChild).toBe(tile.element)
+		expect(tile.element.nextElementSibling.classList.contains('nc-litter-chip--name')).toBe(true)
+	})
+
 	it('renders no permanent "Wi-Fi —" chip', () => {
 		const wrapper = mountWith(StatusStrip, { propsData: { state: stateDto(), connected: true } })
 		expect(wrapper.find('[data-field="rssi"]').exists()).toBe(false)
