@@ -193,19 +193,13 @@ describe('StatusHero', () => {
 })
 
 describe('StatusStrip', () => {
-	it('leads with the 36 px app colour tile, left of the unit name', () => {
-		const wrapper = mountWith(StatusStrip, { propsData: { state: stateDto(), connected: true } })
-		const tile = wrapper.find('img[data-field="banner-tile"]')
-		expect(tile.exists()).toBe(true)
-		// imagePath() only knows the app's web root inside Nextcloud; here it is
-		// just `/img/banner-tile.svg`.
-		expect(tile.attributes('src')).toMatch(/\/img\/banner-tile\.svg$/)
-		expect(tile.attributes('width')).toBe('36')
-		expect(tile.attributes('height')).toBe('36')
-		expect(tile.attributes('alt')).toBe('')
-		// First item in the strip, so it sits at the top left before the name chip.
-		expect(wrapper.element.firstElementChild).toBe(tile.element)
-		expect(tile.element.nextElementSibling.classList.contains('nc-litter-chip--name')).toBe(true)
+	it('leads with the unit name; the colour tile moved up into the banner', () => {
+		const wrapper = mountWith(StatusStrip, { propsData: { state: stateDto({ name: 'Poop Roller' }), connected: true } })
+		expect(wrapper.find('[data-field="banner-tile"]').exists()).toBe(false)
+		expect(wrapper.find('img').exists()).toBe(false)
+		const first = wrapper.element.firstElementChild
+		expect(first.classList.contains('nc-litter-chip--name')).toBe(true)
+		expect(first.textContent).toBe('Poop Roller')
 	})
 
 	it('renders no permanent "Wi-Fi —" chip', () => {
@@ -253,6 +247,71 @@ describe('LifetimeStats', () => {
 		const blind = cycleRows().map((c) => ({ ...c, drawer_before: null, drawer_after: null }))
 		const without = mountWith(LifetimeStats, { propsData: { state: stateDto(), cycles: blind } })
 		expect(without.text()).not.toContain('Drawer empties')
+	})
+})
+
+describe('AppShell NC family banner', () => {
+	it('shows the 36 px colour tile and the app name "NC Litter"', () => {
+		const wrapper = mountWith(AppShell, { propsData: { state: stateDto(), connected: true } })
+		const banner = wrapper.find('[data-testid="app-banner"]')
+		expect(banner.exists()).toBe(true)
+		expect(banner.element.tagName).toBe('HEADER')
+
+		const tile = banner.find('img[data-field="banner-tile"]')
+		expect(tile.exists()).toBe(true)
+		// imagePath() only knows the app's web root inside Nextcloud; here it is
+		// just `/img/banner-tile.svg`.
+		expect(tile.attributes('src')).toMatch(/\/img\/banner-tile\.svg$/)
+		expect(tile.attributes('width')).toBe('36')
+		expect(tile.attributes('height')).toBe('36')
+		expect(tile.attributes('alt')).toBe('')
+		expect(banner.element.firstElementChild).toBe(tile.element)
+
+		const title = banner.find('[data-field="banner-title"]')
+		expect(title.element.tagName).toBe('H1')
+		expect(title.text()).toBe('NC Litter')
+		// Only one tile on the page: it left the strip.
+		expect(wrapper.findAll('img[data-field="banner-tile"]')).toHaveLength(1)
+	})
+
+	it('shows the unit name as the subtitle', () => {
+		const wrapper = mountWith(AppShell, { propsData: { state: stateDto({ name: 'Poop Roller' }), connected: true } })
+		expect(wrapper.find('[data-field="banner-subtitle"]').text()).toBe('Poop Roller')
+	})
+
+	it('falls back to "Litter-Robot 4" before any unit has reported', () => {
+		const noState = mountWith(AppShell, { propsData: { state: null } })
+		expect(noState.find('[data-field="banner-subtitle"]').text()).toBe('Litter-Robot 4')
+
+		const noName = mountWith(AppShell, { propsData: { state: stateDto({ name: '' }) } })
+		expect(noName.find('[data-field="banner-subtitle"]').text()).toBe('Litter-Robot 4')
+	})
+
+	it('keeps the full status strip directly beneath the banner', () => {
+		const wrapper = mountWith(AppShell, {
+			propsData: { state: stateDto({ name: 'Poop Roller' }), connected: true, stale: true },
+		})
+		const banner = wrapper.find('[data-testid="app-banner"]').element
+		const strip = wrapper.find('[data-testid="status-strip"]')
+		expect(strip.exists()).toBe(true)
+		expect(banner.nextElementSibling).toBe(strip.element)
+		// Live state is still spelled out in the strip, not hidden in tooltips.
+		for (const field of ['status', 'drawer', 'litter', 'last-seen', 'connection']) {
+			expect(strip.find(`[data-field="${field}"]`).text().length).toBeGreaterThan(0)
+		}
+		expect(strip.find('.nc-litter-chip--name').text()).toBe('Poop Roller')
+		expect(strip.find('[data-field="last-seen"]').classes()).toContain('warn')
+	})
+
+	it('renders the actions slot only when a caller fills it', () => {
+		const bare = mountWith(AppShell, { propsData: { state: stateDto() } })
+		expect(bare.find('.nc-litter-banner__actions').exists()).toBe(false)
+
+		const withAction = mountWith(AppShell, {
+			propsData: { state: stateDto() },
+			slots: { 'banner-actions': '<button data-field="x-action">Go</button>' },
+		})
+		expect(withAction.find('.nc-litter-banner__actions [data-field="x-action"]').exists()).toBe(true)
 	})
 })
 

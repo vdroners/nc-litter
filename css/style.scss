@@ -8,6 +8,10 @@
  * Layout target: desktop + 390px phones (control pad stays tappable).
  */
 
+// NC family tokens (--nc-gcs-*) for the banner at the top of the app, copied
+// from NC-GCS so the banner reads like the parent app's.
+@use 'nc-family-tokens';
+
 /*
  * Tokens are scoped to the app's own roots, never `:root`.
  *
@@ -24,10 +28,21 @@
 #nc-litter-root,
 #nc-litter-admin,
 .nc-litter-mount {
-	/* Tabby amber / ginger — the app's accent identity. */
-	--nc-app-accent: #d8a45e;
-	--nc-app-accent-soft: rgba(216, 164, 94, 0.18);
+	/* App accent = the colour tile (img/banner-tile.svg, #d6a35c to #8a5a1f).
+	 * Identity only: the banner, the active section tab and the focus ring.
+	 * Status colours and fills stay on the tabby tokens below, which keep
+	 * their values. */
+	--nc-app-accent: #d6a35c;
+	--nc-app-accent-soft: rgba(214, 163, 92, 0.18);
+	/* Accent as a line (active-tab border, focus ring): needs 3:1 against the
+	 * page. The accent itself on dark, the tile's dark stop on light (see the
+	 * ink mixins below). */
+	--nc-app-accent-line: var(--nc-app-accent);
+	/* Tabby amber / ginger — the app's status and surface colour. */
 	--nc-litter-tabby: #d8a45e;
+	/* Soft tabby wash for "ok" / "on" chips and badges (a status colour, so it
+	 * does not follow the accent). */
+	--nc-litter-tabby-soft: rgba(216, 164, 94, 0.18);
 	--nc-litter-tabby-bright: #eec78f;
 	--nc-litter-tabby-rgb: 216, 164, 94;
 	--nc-litter-charcoal: #1a1a1c;
@@ -114,11 +129,14 @@
 @mixin nc-litter-light-ink {
 	--nc-litter-tabby-ink: #8a5f1e;
 	--nc-litter-tabby-ink-text: #7a5210;
+	// Tile dark stop: 5.9:1 on #ffffff, 5.4:1 on #f5f5f5.
+	--nc-app-accent-line: #8a5a1f;
 }
 
 @mixin nc-litter-dark-ink {
 	--nc-litter-tabby-ink: var(--nc-litter-tabby);
 	--nc-litter-tabby-ink-text: color-mix(in srgb, var(--nc-litter-tabby) 75%, var(--color-main-text));
+	--nc-app-accent-line: var(--nc-app-accent);
 }
 
 body[data-theme-light],
@@ -209,6 +227,68 @@ body[data-theme-dark-highcontrast] {
 	}
 }
 
+/* ─── NC family banner ───────────────────────────────────────────────── *
+ * The NC-GCS app-shell banner: colour tile, app name, unit name on the
+ * right, then room for actions. 56 px high, above the status strip. It uses
+ * only the --nc-gcs-* tokens from nc-family-tokens.scss plus the app accent,
+ * so it follows the Nextcloud light / dark theme like the parent app. */
+.nc-litter-banner {
+	align-items: center;
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--nc-app-accent) 22%, var(--nc-gcs-bg-surface)) 0%,
+		var(--nc-gcs-bg-surface) 100%
+	);
+	border-bottom: 1px solid var(--nc-gcs-border);
+	box-sizing: border-box;
+	color: var(--nc-gcs-text-primary);
+	display: flex;
+	flex: none;
+	font-family: var(--nc-gcs-font-sans);
+	gap: var(--nc-gcs-space-md);
+	min-height: var(--nc-gcs-app-shell-banner-height);
+	padding: 0 var(--nc-gcs-space-lg);
+
+	// App colour tile (img/banner-tile.svg). The SVG carries its own gradient,
+	// rounded corners and white glyph, so it needs no theme filter: it reads
+	// the same on the light and the dark theme.
+	&__tile {
+		border-radius: var(--nc-gcs-radius-sm);
+		display: block;
+		flex: none;
+		height: 36px;
+		width: 36px;
+	}
+
+	&__title {
+		color: var(--nc-gcs-text-primary);
+		flex: none;
+		font-size: var(--nc-gcs-text-lg);
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		line-height: 1.25;
+		margin: 0;
+		white-space: nowrap;
+	}
+
+	// Unit name. A long name wraps rather than pushing the banner sideways.
+	&__subtitle {
+		color: var(--nc-gcs-text-muted);
+		font-size: var(--nc-gcs-text-sm);
+		margin-left: auto;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		text-align: end;
+	}
+
+	&__actions {
+		align-items: center;
+		display: inline-flex;
+		flex: none;
+		gap: var(--nc-gcs-space-md);
+	}
+}
+
 /* ─── Status strip ───────────────────────────────────────────────────── */
 
 .nc-litter-status-strip {
@@ -219,22 +299,10 @@ body[data-theme-dark-highcontrast] {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.4rem 0.65rem;
-	// Less vertical padding than the chips alone needed: the 36 px colour tile
-	// now sets the row height, and align-items keeps the chips centred on it.
-	padding: 0.45rem 1rem;
+	padding: 0.65rem 1rem;
 	position: sticky;
 	top: 0;
 	z-index: 20;
-}
-
-// App colour tile (img/banner-tile.svg). The SVG carries its own gradient,
-// rounded corners and white glyph, so it needs no theme filter: it reads the
-// same on the light and the dark theme.
-.nc-litter-status-strip__tile {
-	display: block;
-	flex: none;
-	height: 36px;
-	width: 36px;
 }
 
 .nc-litter-chip {
@@ -269,7 +337,7 @@ body[data-theme-dark-highcontrast] {
 
 	&.ok,
 	&.is-ok {
-		background: var(--nc-app-accent-soft);
+		background: var(--nc-litter-tabby-soft);
 		border-color: color-mix(in srgb, var(--nc-litter-tabby) 40%, transparent);
 		color: var(--nc-litter-tabby-ink-text);
 	}
@@ -319,9 +387,10 @@ body[data-theme-dark-highcontrast] {
 		padding: 0.35rem 0.9rem;
 		transition: border-color 0.2s ease, background 0.2s ease;
 
+		// Active tab carries the app accent (identity, not status).
 		&.active {
 			background: var(--nc-app-accent-soft);
-			border-color: var(--nc-litter-tabby-ink);
+			border-color: var(--nc-app-accent-line);
 			font-weight: 600;
 		}
 	}
@@ -466,7 +535,7 @@ body[data-theme-dark-highcontrast] {
 		padding: 0.2rem 0.65rem;
 		text-transform: uppercase;
 
-		&.is-ok { background: var(--nc-app-accent-soft); color: var(--nc-litter-tabby-ink-text); }
+		&.is-ok { background: var(--nc-litter-tabby-soft); color: var(--nc-litter-tabby-ink-text); }
 		&.is-run { background: rgba(216, 164, 94, 0.24); color: var(--nc-litter-tabby-ink-text); }
 		&.is-evac { background: color-mix(in srgb, var(--nc-litter-state-evac) 22%, transparent); color: var(--color-main-text); }
 		&.is-warn { background: color-mix(in srgb, var(--nc-litter-state-warn) 24%, transparent); color: var(--color-warning-text, var(--color-main-text)); }
@@ -556,7 +625,7 @@ body[data-theme-dark-highcontrast] {
 	white-space: nowrap;
 
 	&.is-on {
-		background: var(--nc-app-accent-soft);
+		background: var(--nc-litter-tabby-soft);
 		border-color: color-mix(in srgb, var(--nc-litter-tabby) 40%, transparent);
 		color: var(--nc-litter-tabby-ink-text);
 	}
@@ -1029,7 +1098,7 @@ body[data-theme-dark-highcontrast] {
 .nc-litter-chip--button:focus-visible,
 .nc-litter-waitpick__select:focus-visible,
 .nc-litter-list button:focus-visible {
-	outline: 2px solid var(--nc-litter-tabby-ink);
+	outline: 2px solid var(--nc-app-accent-line);
 	outline-offset: 2px;
 }
 
@@ -1059,7 +1128,7 @@ body[data-theme-dark-highcontrast] {
 	padding: 0.4rem 0.35rem;
 
 	&.is-ok {
-		background: var(--nc-app-accent-soft);
+		background: var(--nc-litter-tabby-soft);
 		color: var(--nc-litter-tabby-ink-text);
 	}
 
@@ -1172,7 +1241,7 @@ body[data-theme-dark-highcontrast] {
 	// Identity card (model / Whisker id): accent-tinted so it reads as "about
 	// this unit" rather than another counter.
 	&--identity .nc-litter-stats__item {
-		background: var(--nc-app-accent-soft, var(--color-background-hover));
+		background: var(--nc-litter-tabby-soft, var(--color-background-hover));
 		border: 1px solid color-mix(in srgb, var(--nc-litter-tabby) 30%, transparent);
 	}
 
@@ -1240,7 +1309,7 @@ body[data-theme-dark-highcontrast] {
 		width: 100%;
 
 		&.active {
-			background: var(--nc-app-accent-soft);
+			background: var(--nc-litter-tabby-soft);
 			border-color: var(--nc-litter-tabby-ink);
 		}
 	}
@@ -1449,10 +1518,15 @@ body[data-theme-dark-highcontrast] {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
+	.nc-litter-banner {
+		gap: 0.5rem;
+		padding: 0 0.6rem;
+	}
+
 	.nc-litter-status-strip {
 		font-size: 0.8rem;
 		gap: 0.3rem 0.5rem;
-		padding: 0.35rem 0.6rem;
+		padding: 0.5rem 0.6rem;
 	}
 
 	.nc-litter-timeline {
@@ -1498,7 +1572,7 @@ body[data-theme-dark-highcontrast] {
 			box-shadow: var(--nc-litter-shadow-md);
 			transform: translateY(-1px);
 		}
-		&.active { border-color: var(--nc-litter-tabby-ink); background: var(--nc-app-accent-soft); }
+		&.active { border-color: var(--nc-litter-tabby-ink); background: var(--nc-litter-tabby-soft); }
 	}
 
 	&__head {
@@ -1527,7 +1601,7 @@ body[data-theme-dark-highcontrast] {
 	padding: 0.1rem 0.5rem;
 	text-transform: uppercase;
 
-	&.is-ok { background: var(--nc-app-accent-soft); color: var(--nc-litter-tabby-ink-text); }
+	&.is-ok { background: var(--nc-litter-tabby-soft); color: var(--nc-litter-tabby-ink-text); }
 	&.is-warn { background: rgba(255, 152, 0, 0.2); color: var(--color-warning-text, var(--color-main-text)); }
 	&.is-danger { background: rgba(244, 67, 54, 0.18); color: var(--color-error-text, var(--color-main-text)); }
 	&.is-run { background: rgba(216, 164, 94, 0.24); color: var(--nc-litter-tabby-ink-text); }
@@ -1608,7 +1682,7 @@ body[data-theme-dark-highcontrast] {
 	}
 
 	&__new {
-		background: var(--nc-app-accent, var(--nc-litter-tabby));
+		background: var(--nc-litter-tabby);
 		border-radius: 999px;
 		// NOT --color-primary-text: that is the ink for the *theme's* primary fill
 		// and resolves to #ffffff here, i.e. white on amber at 2.24:1. This pill's

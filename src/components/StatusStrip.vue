@@ -1,13 +1,5 @@
 <template>
 	<div class="nc-litter-status-strip" data-testid="status-strip">
-		<!-- App colour tile. Decorative (alt=""): the unit name sits right next to it. -->
-		<img
-			class="nc-litter-status-strip__tile"
-			:src="tileUrl"
-			alt=""
-			width="36"
-			height="36"
-			data-field="banner-tile">
 		<span class="nc-litter-chip nc-litter-chip--name">{{ name }}</span>
 		<span
 			v-if="isMock"
@@ -53,8 +45,6 @@
 </template>
 
 <script>
-import { imagePath } from '@nextcloud/router'
-
 import {
 	drawerLabel,
 	drawerLevelClass,
@@ -102,10 +92,6 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
-	},
-
-	data() {
-		return { tileUrl: imagePath('nc_litter', 'banner-tile.svg') }
 	},
 
 	computed: {

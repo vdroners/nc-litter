@@ -1,5 +1,26 @@
 <template>
 	<div :class="['nc-litter-app-shell', { 'is-cleaning': isCleaning }]">
+		<!-- NC family banner, laid out like the NC-GCS app shell: colour tile,
+		     app name, unit name, then room for actions. Live state stays in the
+		     status strip directly beneath. -->
+		<header class="nc-litter-banner" data-testid="app-banner">
+			<!-- Decorative (alt=""): the app name sits right next to it. -->
+			<img
+				class="nc-litter-banner__tile"
+				:src="tileUrl"
+				alt=""
+				width="36"
+				height="36"
+				data-field="banner-tile">
+			<h1 class="nc-litter-banner__title" data-field="banner-title">
+				NC Litter
+			</h1>
+			<span class="nc-litter-banner__subtitle" data-field="banner-subtitle">{{ unitName }}</span>
+			<span v-if="$slots['banner-actions']" class="nc-litter-banner__actions">
+				<slot name="banner-actions" />
+			</span>
+		</header>
+
 		<StatusStrip
 			:state="state"
 			:age-s="ageS"
@@ -75,6 +96,7 @@
 </template>
 
 <script>
+import { imagePath } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
 import ConnectionHealthDrawer from './ConnectionHealthDrawer.vue'
@@ -90,8 +112,11 @@ const TABS = [
 ]
 
 /**
- * Shell layout from the plan: sticky status strip, section nav, the active view
- * in the default slot, and the connection-health drawer.
+ * Shell layout from the plan: the NC family banner (tile, app name, unit name),
+ * the sticky status strip, section nav, the active view in the default slot,
+ * and the connection-health drawer.
+ *
+ * Slot `banner-actions`: optional controls at the right of the banner.
  */
 export default {
 	name: 'AppShell',
@@ -154,7 +179,10 @@ export default {
 	},
 
 	data() {
-		return { tabs: TABS }
+		return {
+			tabs: TABS,
+			tileUrl: imagePath('nc_litter', 'banner-tile.svg'),
+		}
 	},
 
 	computed: {
@@ -163,7 +191,15 @@ export default {
 			return isBridgeUnreachable(this.state)
 		},
 
-		/** Unit display name for banner copy. */
+		/**
+		 * Banner subtitle: the same name the status strip's name chip shows, with
+		 * the same fallback while no unit has reported yet.
+		 */
+		unitName() {
+			return (this.state && this.state.name) || 'Litter-Robot 4'
+		},
+
+		/** Unit display name for the bridge-unreachable note. */
 		deviceName() {
 			return (this.state && this.state.name) || 'Litter-Robot'
 		},

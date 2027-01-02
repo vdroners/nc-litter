@@ -10,6 +10,13 @@ bridge → DB pattern, same live-refresh pipeline, same design tokens) with the
 device layer replaced. Its history starts here; the vacuum app's changelog was
 inherited by the clone and is not this app's history, so it has been removed.
 
+## [0.4.7] - 2027-01-01
+
+### Changed
+- NC family banner above the status strip, laid out like the NC-GCS app shell: the colour tile (moved out of the strip), the app name "NC Litter", and the unit name as the subtitle ("Litter-Robot 4" until a unit has reported). It is 56 px high, tinted with the app accent, and follows the Nextcloud light / dark theme. The status strip beneath keeps all of its chips. A `banner-actions` slot leaves room on the right for controls.
+- New `css/nc-family-tokens.scss`: the few NC-GCS theme tokens the banner uses (`--nc-gcs-bg-surface`, text, border, font, radius, spacing, banner height), same names and dark / light values as `nc-gcs-theme.css`, scoped to the app's roots. The rest of the palette is unchanged.
+- The app accent (`--nc-app-accent`) is now the tile amber `#d6a35c`, and is used for identity only: the banner, the active section tab and the focus ring. Status chips, badges, list selections and the "New!" pill moved to a `--nc-litter-tabby-soft` token that keeps their current colour.
+
 ## [0.4.6] - 2027-01-01
 
 ### Changed
